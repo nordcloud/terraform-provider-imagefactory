@@ -1,4 +1,4 @@
-// Copyright 2022-2024 Nordcloud Oy or its affiliates. All Rights Reserved.
+// Copyright 2022-2026 Nordcloud Oy or its affiliates. All Rights Reserved.
 
 package variable
 

@@ -3,6 +3,7 @@
 package sdk
 
 import (
+	"errors"
 	"fmt"
 
 	"github.com/nordcloud/terraform-provider-imagefactory/pkg/graphql"
@@ -636,6 +637,9 @@ func (c APIClient) GetCustomComponent(name, cloudProvider, stage string) (Compon
 	return Component(result[0]), nil
 }
 
+// ErrVariableNotFound means the variable lookup reported that the resource does not exist.
+var ErrVariableNotFound = errors.New("variable not found")
+
 func (c APIClient) GetVariable(name string) (Variable, error) {
 	req, err := graphql.NewGetVariableRequest(c.apiURL, &graphql.GetVariableVariables{
 		Input: graphql.CustomerVariableNameInput{VariableName: graphql.String(name)},
@@ -646,6 +650,15 @@ func (c APIClient) GetVariable(name string) (Variable, error) {
 
 	r := &graphql.Query{}
 	if err := c.graphqlAPI.Execute(req.Request, r); err != nil {
+		var response *GraphQLResponse
+		if errors.As(err, &response) && len(response.Errors) == 1 {
+			entry := response.Errors[0]
+			path, _ := entry["path"].([]interface{})
+			extensions, _ := entry["extensions"].(map[string]interface{})
+			if len(path) == 1 && path[0] == "variable" && extensions["code"] == "NOT_FOUND" {
+				return Variable{}, ErrVariableNotFound
+			}
+		}
 		return Variable{}, fmt.Errorf("getting variable %w", err)
 	}
 

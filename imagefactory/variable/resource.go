@@ -4,6 +4,7 @@ package variable
 
 import (
 	"context"
+	"errors"
 
 	"github.com/hashicorp/terraform-plugin-sdk/v2/diag"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
@@ -24,10 +25,18 @@ func Resource() *schema.Resource {
 		UpdateContext: update,
 		DeleteContext: delete,
 		Schema:        variableSchema,
+		Description:   "The resource ID is the variable name in the customer selected by the provider credentials. Import using that name, not a legacy fingerprint. The API does not return the variable value; supply it in your configuration.",
 		Importer: &schema.ResourceImporter{
-			StateContext: schema.ImportStatePassthroughContext,
+			StateContext: importByName,
 		},
 	}
+}
+
+func importByName(_ context.Context, d *schema.ResourceData, _ interface{}) ([]*schema.ResourceData, error) {
+	if err := d.Set("name", d.Id()); err != nil {
+		return nil, err
+	}
+	return []*schema.ResourceData{d}, nil
 }
 
 func create(ctx context.Context, d *schema.ResourceData, m interface{}) diag.Diagnostics {
@@ -55,7 +64,16 @@ func read(ctx context.Context, d *schema.ResourceData, m interface{}) diag.Diagn
 	c := m.(*config.Config)
 	variableName := d.Get("name").(string)
 
+	// Legacy IDs are fingerprints, not lookup keys. Import sets name explicitly.
+	if variableName == "" {
+		return diag.Errorf("variable name is missing from state; verify the name before re-importing")
+	}
+
 	variable, err := c.APIClient.GetVariable(variableName)
+	if errors.Is(err, sdk.ErrVariableNotFound) {
+		d.SetId("")
+		return nil
+	}
 	if err != nil {
 		return diag.FromErr(err)
 	}
@@ -108,13 +126,12 @@ func delete(ctx context.Context, d *schema.ResourceData, m interface{}) diag.Dia
 }
 
 func setProps(d *schema.ResourceData, v sdk.Variable) diag.Diagnostics {
-	var diags diag.Diagnostics
-
-	d.SetId(string(v.Hash))
-
-	if err := d.Set("name", v.Name); err != nil {
+	if v.Name == "" {
+		return diag.Errorf("ImageFactory returned a variable without a name")
+	}
+	if err := d.Set("name", string(v.Name)); err != nil {
 		return diag.FromErr(err)
 	}
-
-	return diags
+	d.SetId(string(v.Name))
+	return nil
 }

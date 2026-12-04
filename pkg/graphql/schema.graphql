@@ -69,7 +69,7 @@ input AWSCredentials {
 }
 
 input AzureCredentials {
-	password: String!
+	password: String! # HashiCorpIgnore
 	appId: String!
 	tenantId: String!
 	storageAccountKey: String!

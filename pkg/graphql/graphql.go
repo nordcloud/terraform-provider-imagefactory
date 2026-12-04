@@ -2987,6 +2987,7 @@ const (
 type ApiKeyAttribute string
 
 const (
+	ApiKeyAttributeID ApiKeyAttribute = "ID"
 	ApiKeyAttributeNAME ApiKeyAttribute = "NAME"
 	ApiKeyAttributeCREATEDAT ApiKeyAttribute = "CREATED_AT"
 	ApiKeyAttributeUPDATEDAT ApiKeyAttribute = "UPDATED_AT"
@@ -3211,7 +3212,6 @@ type SearchAlgorithm string
 const (
 	SearchAlgorithmEXACTMATCH SearchAlgorithm = "EXACT_MATCH"
 	SearchAlgorithmSUBSTRINGMATCH SearchAlgorithm = "SUBSTRING_MATCH"
-	SearchAlgorithmREGEXPMATCH SearchAlgorithm = "REGEXP_MATCH"
 	SearchAlgorithmFUZZYMATCH SearchAlgorithm = "FUZZY_MATCH"
 )
 
@@ -3225,6 +3225,7 @@ const (
 type TemplateAttribute string
 
 const (
+	TemplateAttributeID TemplateAttribute = "ID"
 	TemplateAttributeNAME TemplateAttribute = "NAME"
 	TemplateAttributePROVIDER TemplateAttribute = "PROVIDER"
 	TemplateAttributeSTATUS TemplateAttribute = "STATUS"

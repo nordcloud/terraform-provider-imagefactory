@@ -3,12 +3,12 @@
 page_title: "imagefactory_variable Resource - terraform-provider-imagefactory"
 subcategory: ""
 description: |-
-  
+  The resource ID is the variable name in the customer selected by the provider credentials. Import using that name, not a legacy fingerprint. The API does not return the variable value; supply it in your configuration.
 ---
 
 # imagefactory_variable (Resource)
 
-
+The resource ID is the variable name in the customer selected by the provider credentials. Import using that name, not a legacy fingerprint. The API does not return the variable value; supply it in your configuration.
 
 ## Example Usage
 
@@ -54,5 +54,5 @@ Import is supported using the following syntax:
 ```shell
 # Copyright 2022 Nordcloud Oy or its affiliates. All Rights Reserved.
 
-terraform import imagefactory_variable.tf_name RESOURCE_ID
+terraform import imagefactory_variable.variable_test TEST
 ```

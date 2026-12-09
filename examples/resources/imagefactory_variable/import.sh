@@ -1,3 +1,3 @@
-# Copyright 2022 Nordcloud Oy or its affiliates. All Rights Reserved.
+# Copyright 2022-2026 Nordcloud Oy or its affiliates. All Rights Reserved.
 
-terraform import imagefactory_variable.tf_name RESOURCE_ID
+terraform import imagefactory_variable.variable_test TEST
